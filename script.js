@@ -68,6 +68,14 @@
         '<path d="M100 150h195" stroke="' + I + '" stroke-width="1.6" stroke-dasharray="5 6"/>' +
         '<circle cx="285" cy="160" r="7" fill="' + B + '"' + st + '/>' +
         '<rect x="232" y="64" width="76" height="26" rx="13" fill="' + B + '"' + st + '/><text x="270" y="82" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#3A3A38">−13%</text>',
+      candles:
+        '<rect x="60" y="40" width="280" height="180" rx="12" fill="' + A + '"' + st + '/>' +
+        [[95,120,150,100,165,1],[125,110,135,95,150,0],[155,95,125,85,140,1],[185,80,110,70,120,1],[215,90,105,78,118,0],[245,70,95,60,105,1],[275,55,80,45,90,1],[305,48,65,40,74,1]].map(function (c) {
+          return '<path d="M' + c[0] + ' ' + c[3] + 'V' + c[4] + '"' + st + '/>' +
+            '<rect x="' + (c[0] - 8) + '" y="' + c[1] + '" width="16" height="' + Math.max(8, c[2] - c[1]) + '" rx="3" fill="' + (c[5] ? B : C) + '"' + st + '/>';
+        }).join("") +
+        '<path d="M80 200h250"' + st + '/>' +
+        '<rect x="84" y="150" width="96" height="28" rx="14" fill="' + C + '"' + st + '/><text x="132" y="169" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#3A3A38">WIN 100%</text>',
       dashboard:
         '<rect x="55" y="45" width="290" height="175" rx="12" fill="' + A + '"' + st + '/>' +
         '<path d="M55 70h290"' + st + '/><circle cx="72" cy="58" r="3.5" fill="' + I + '"/><circle cx="84" cy="58" r="3.5" fill="' + I + '"/>' +

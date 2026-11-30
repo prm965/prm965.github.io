@@ -43,7 +43,7 @@ window.SITE = {
   stats: [
     { value: "13%",  label: "actual energy reduction on the highest-volume line" },
     { value: "637k", label: "THB in annual savings, validated in production" },
-    { value: "11",   label: "projects and prototypes on this page" },
+    { value: "12",   label: "projects and prototypes on this page" },
     { value: "Winner", label: "SCG x TU Possibilities Space 2025" }
   ],
 
@@ -58,7 +58,7 @@ window.SITE = {
   /* =================== PROJECTS ===================
      slug     : short id used in the link, e.g. prm965.github.io/#work/energy-optimization
      featured : true = big card at the top
-     cover    : drawn illustration. type = line | dashboard | tablet | schema | gauge | map | web | people | device | chat | chain
+     cover    : drawn illustration. type = line | candles | dashboard | tablet | schema | gauge | map | web | people | device | chat | chain
                 color = pink | blue | cream | charcoal
      image    : optional real image, e.g. "assets/projects/imsuk.jpg" (replaces the drawing)
      sections : the case-study text shown when someone opens the project
@@ -137,6 +137,31 @@ window.SITE = {
         { h: "The app", p: "A tablet app with real-time range validation that sends instant email alerts and escalates uncertain readings to the lead operator. Records are centralized in a searchable repository." }
       ],
       result: "Piloted with 8–15 operators; the flow eliminated skipped and out-of-order entries.",
+      links: []
+    },
+    {
+      slug: "kgi-algo-trading",
+      category: "ml",
+      badge: "Precision Trader Award · 5,000 THB",
+      title: "Algorithmic trading strategy",
+      org: "KGI Algo Trading Bootcamp & Competition 2026",
+      date: "2026",
+      role: "Solo competitor (entry name: khunmommaem)",
+      summary: "A solo algorithmic trading strategy that closed every round-trip trade in profit and passed all four of the competition's risk criteria.",
+      tools: ["Algorithmic trading", "Backtesting", "Risk management"],
+      cover: { type: "candles", color: "blue" },
+      image: "",
+      stats: [
+        { value: "100%", label: "win rate" },
+        { value: "13", label: "round-trip trades" },
+        { value: "+0.58%", label: "excess return vs benchmark" },
+        { value: "15 / 95", label: "TU entries passing all criteria" }
+      ],
+      sections: [
+        { h: "The competition", p: "I competed solo, trading live with my own algorithmic strategy. To qualify for any award, a portfolio had to pass four common criteria: maximum drawdown below 1.5× the benchmark's, at least 5 round-trip trades, a minimum average portfolio exposure, and a minimum expected payoff. 15 of 95 TU entries passed." },
+        { h: "Result", p: "My strategy won all 13 of its round-trip trades (100% win rate) with an expected payoff of 1,411.10 and a maximum drawdown of 4.26%, beating the benchmark by 0.58%." }
+      ],
+      result: "Precision Trader Award (5,000 THB), ranked first in the award table by win rate and expected payoff.",
       links: []
     },
     {
