@@ -23,8 +23,7 @@
   $("[data-hero-after]").textContent = " " + S.hero.after;
   $("[data-hero-sub]").textContent = S.hero.sub;
   $("[data-hero-words-sr]").textContent = S.hero.words.join(", ");
-  $("[data-meta]").textContent = S.location + " · Thammasat University · GPA 3.85";
-  $("[data-location]").textContent = S.location;
+    $("[data-location]").textContent = S.location;
   $("[data-year]").textContent = new Date().getFullYear();
   $all("[data-mark]").forEach(function (n) { n.textContent = S.mark; });
   $all("[data-cv]").forEach(function (n) { n.href = S.cv; });
@@ -37,9 +36,11 @@
   /* ---------- Links (email is assembled here to keep it away from spam bots) ---------- */
   var email = S.emailUser + "@" + S.emailDomain;
   $all("[data-email]").forEach(function (n) { n.href = "mailto:" + email; n.title = email; });
-  $("[data-github]").href = S.github;
-  if (S.linkedin) $("[data-linkedin]").href = S.linkedin;
-  else $("[data-linkedin]").remove();
+  $all("[data-github]").forEach(function (n) { n.href = S.github; });
+  $all("[data-linkedin]").forEach(function (n) {
+    if (S.linkedin) n.href = S.linkedin;
+    else (n.closest("li") || n).remove();
+  });
 
   /* ---------- Stats ---------- */
   var stats = $("[data-stats]");
@@ -52,11 +53,11 @@
 
   /* ---------- Project covers (line drawings in the site palette) ---------- */
   var PAL = {
-    pink:     { bg: "#DFC4D2", ink: "#3A3A38", a: "#F4F0E6", b: "#D3DCE6", c: "#B98AA3" },
-    blue:     { bg: "#D3DCE6", ink: "#3A3A38", a: "#F4F0E6", b: "#DFC4D2", c: "#8FA3B8" },
-    cream:    { bg: "#EAE3D3", ink: "#3A3A38", a: "#FAF8F2", b: "#D3DCE6", c: "#DFC4D2" },
-    charcoal: { bg: "#666664", ink: "#F4F0E6", a: "#7A7A77", b: "#D3DCE6", c: "#DFC4D2" }
+    light:    { bg: "#EEECE7", ink: "#2A2A28", a: "#FFFFFF", b: "#D8DDE2", c: "#C8C5BD" },
+    dark:     { bg: "#2C2C2A", ink: "#EFEEE9", a: "#3B3B38", b: "#D8DDE2", c: "#8C8A84" }
   };
+  PAL.pink = PAL.blue = PAL.cream = PAL.light;
+  PAL.charcoal = PAL.dark;
   function cover(type, color) {
     var k = PAL[color] || PAL.cream, I = k.ink, A = k.a, B = k.b, C = k.c;
     var st = ' stroke="' + I + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
@@ -162,8 +163,11 @@
       var im = new Image(); im.src = p.image; im.alt = ""; im.loading = "lazy";
       d.appendChild(im);
     } else {
+      // Drawn SVG shows first; diorama.js swaps in a rendered 3D still on top of it.
       d.innerHTML = cover(p.cover.type, p.cover.color);
-      d.style.background = (PAL[p.cover.color] || PAL.cream).bg;
+      d.dataset.scene = p.cover.type;
+      if (window.dioramaCover) requestAnimationFrame(function () { window.dioramaCover(d); });
+      else (window.__coverQueue = window.__coverQueue || []).push(d);
     }
     return d;
   }
@@ -497,113 +501,21 @@
     requestAnimationFrame(tick);
   }
 
-  if (CH && CH.src) {
+  /* The 3D hero lives in diorama.js. If WebGL or the 3D library can't load,
+     it calls heroFallback() and the drawn sprite character is used instead. */
+  $("[data-hero-hint]").textContent = matchMedia("(hover: hover)").matches ? "Move your cursor" : "Tap left or right";
+  var fellBack = false;
+  window.heroFallback = function () {
+    if (fellBack) return; fellBack = true;
+    var h3 = $("#hero-3d"); if (h3) h3.hidden = true;
+    if (!CH || !CH.src) return;
     var sprite = new Image();
     sprite.decoding = "async";
     sprite.onload = function () {
-      useCharacter = true;
-      $(".shadow").style.display = "none";
-      $("[data-hero-hint]").textContent = matchMedia("(hover: hover)").matches ? "Move your cursor" : "Tap left or right";
+      canvas.hidden = false;
+      $(".ground").style.display = "block";
       startCharacter(sprite);
     };
-    sprite.onerror = function () { canvas.hidden = true; $(".scene").hidden = false; build3D(); };
     sprite.src = CH.src;
-  } else {
-    canvas.hidden = true; $(".scene").hidden = false; build3D();
-  }
-
-  function build3D() {
-  /* ---------- 3D retro computer (pure CSS 3D, no library) ---------- */
-  var rig = $("#rig");
-  function cuboid(o) {
-    var c = el("div", "cuboid");
-    var t = "translate3d(" + o.x + "px," + o.y + "px," + o.z + "px)";
-    if (o.ry) t += " rotateY(" + o.ry + "deg)";
-    c.style.transform = t;
-    if (o.color) c.style.setProperty("--c", o.color);
-    var w = o.w, h = o.h, d = o.d, faces = {};
-    [
-      ["front", w, h, "translateZ(" + d / 2 + "px)"],
-      ["back", w, h, "rotateY(180deg) translateZ(" + d / 2 + "px)"],
-      ["right", d, h, "rotateY(90deg) translateZ(" + w / 2 + "px)"],
-      ["left", d, h, "rotateY(-90deg) translateZ(" + w / 2 + "px)"],
-      ["top", w, d, "rotateX(90deg) translateZ(" + h / 2 + "px)"],
-      ["bottom", w, d, "rotateX(-90deg) translateZ(" + h / 2 + "px)"]
-    ].forEach(function (f) {
-      var n = el("div", "face f-" + f[0]);
-      n.style.width = f[1] + "px"; n.style.height = f[2] + "px";
-      n.style.left = -f[1] / 2 + "px"; n.style.top = -f[2] / 2 + "px";
-      n.style.transform = f[3];
-      c.appendChild(n); faces[f[0]] = n;
-    });
-    rig.appendChild(c);
-    return faces;
-  }
-
-  // Desktop case
-  var base = cuboid({ x: -40, y: 118, z: -20, w: 300, h: 60, d: 200, color: "var(--obj-body)" });
-  var slot = el("div"); slot.style.cssText = "position:absolute;left:24px;top:24px;width:90px;height:8px;border-radius:4px;border:1.4px solid var(--obj-line);background:#F4F0E6";
-  base.front.appendChild(slot);
-  var led = el("div"); led.style.cssText = "position:absolute;right:26px;top:22px;width:12px;height:12px;border-radius:50%;border:1.4px solid var(--obj-line);background:#D3DCE6";
-  base.front.appendChild(led);
-
-  // Monitor
-  var mon = cuboid({ x: -40, y: -6, z: -30, w: 250, h: 188, d: 170, color: "var(--obj-body)" });
-  var screen = el("div", "screen");
-  var lab = el("div", "screen-label");
-  lab.appendChild(el("span", null, "ESP · KWH/T"));
-  lab.appendChild(el("span", null, "−13%"));
-  screen.appendChild(lab);
-  var bars = el("div", "bars"), barEls = [];
-  for (var i = 0; i < 8; i++) {
-    var b = el("div", "bar" + (i === 7 ? " hi" : ""));
-    bars.appendChild(b); barEls.push(b);
-  }
-  screen.appendChild(bars);
-  mon.front.appendChild(screen);
-  mon.front.appendChild(el("div", "badge-mini"));
-  function shuffleBars() {
-    barEls.forEach(function (b, k) {
-      var h = k === 7 ? 30 + Math.random() * 14 : 48 + Math.random() * 46;
-      b.style.setProperty("--h", h.toFixed(0) + "%");
-    });
-  }
-  shuffleBars();
-
-  // Keyboard
-  var kb = cuboid({ x: -40, y: 142, z: 150, w: 300, h: 16, d: 96, color: "var(--obj-body)" });
-  var keys = el("div", "keys"), keyEls = [];
-  for (var k = 0; k < 42; k++) {
-    var kk = el("div", "key" + (k === 36 ? " space" : ""));
-    keys.appendChild(kk); keyEls.push(kk);
-  }
-  kb.top.appendChild(keys);
-
-  // Printed report
-  var sheet = cuboid({ x: 190, y: 147, z: 110, w: 110, h: 6, d: 140, ry: -14, color: "#FAF8F2" });
-  var lines = el("div", "paper-lines");
-  [90, 75, 85, 60, 0, 80, 70].forEach(function (w, n) {
-    var s = el("span", n === 4 ? "hl" : null);
-    if (w) s.style.width = w + "%";
-    lines.appendChild(s);
-  });
-  sheet.top.appendChild(lines);
-
-  // Motion: float, follow the pointer, type, update chart
-  if (!reduceMotion) {
-    rig.classList.add("floating");
-    var baseX = -16, baseY = -32;
-    window.addEventListener("pointermove", function (e) {
-      var dx = e.clientX / window.innerWidth - 0.5;
-      var dy = e.clientY / window.innerHeight - 0.5;
-      rig.style.transform = "rotateX(" + (baseX - dy * 8) + "deg) rotateY(" + (baseY + dx * 16) + "deg)";
-    }, { passive: true });
-    setInterval(function () {
-      var key = keyEls[Math.floor(Math.random() * keyEls.length)];
-      key.classList.add("press");
-      setTimeout(function () { key.classList.remove("press"); }, 140);
-    }, 220);
-    setInterval(shuffleBars, 2400);
-  }
-  }
+  };
 })();

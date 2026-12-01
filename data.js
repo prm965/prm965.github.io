@@ -24,7 +24,7 @@ window.SITE = {
     before: "I turn messy data into",
     words: ["decisions", "savings", "dashboards", "apps"],   // the rotating words
     after: "people use.",
-    sub: "Data Science student at Thammasat University. I build models, dashboards and small apps that people on the ground actually adopt, from a production line at SCG Chemicals to hackathon prototypes."
+    sub: "I build models, dashboards and small apps that people on the ground actually use, from an SCG Chemicals production line to award-winning prototypes."
   },
 
   /* Cursor-tracking character in the hero.
@@ -58,8 +58,8 @@ window.SITE = {
   /* =================== PROJECTS ===================
      slug     : short id used in the link, e.g. prm965.github.io/#work/energy-optimization
      featured : true = big card at the top
-     cover    : drawn illustration. type = line | candles | dashboard | tablet | schema | gauge | map | web | people | device | chat | chain
-                color = pink | blue | cream | charcoal
+     cover    : 3D cover scene (see diorama.js). type = line | candles | dashboard | tablet | schema | gauge | map | web | people | device | chat | chain
+                color = pink | blue | cream | charcoal (only used by the flat fallback drawing)
      image    : optional real image, e.g. "assets/projects/imsuk.jpg" (replaces the drawing)
      sections : the case-study text shown when someone opens the project
   */

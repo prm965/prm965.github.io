@@ -18,7 +18,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
-  <meta name="theme-color" content="#F4F0E6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#2E2E2C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -26,6 +26,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
 
   <!-- Apply saved light/dark choice before the page paints -->
   <script>
@@ -58,34 +65,38 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="top">
-      <div class="hero-copy">
+      <div class="hero-left">
         <p class="eyebrow mono"><span class="dot" aria-hidden="true"></span><span data-status></span></p>
-        <h1 class="hero-title">
+        <h1 class="hero-name">Itsaree<br><em>Pokajaroenwajana</em></h1>
+        <p class="hero-role">Data Science and Innovation<br>Thammasat University · GPA 3.85</p>
+        <ul class="hero-links">
+          <li><a data-email href="#">Email</a></li>
+          <li><a data-github href="#" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a data-linkedin href="#" target="_blank" rel="noopener">LinkedIn</a></li>
+        </ul>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <!-- 3D diorama (diorama.js). Falls back to the drawn sprite in assets/hero/sprite.webp if WebGL is unavailable. -->
+        <canvas class="hero-3d" id="hero-3d"></canvas>
+        <canvas class="hero-char" id="hero-char" hidden></canvas>
+        <div class="ground"></div>
+        <p class="hero-hint mono" data-hero-hint></p>
+      </div>
+
+      <div class="hero-right">
+        <p class="hero-title">
           <span data-hero-before></span>
           <span class="pill" aria-hidden="true"><span class="pill-dot"></span><span class="pill-words"><span class="pill-word" data-pill-word></span></span></span>
           <span class="sr-only" data-hero-words-sr></span>
           <em data-hero-after></em>
-        </h1>
+        </p>
         <p class="hero-sub" data-hero-sub></p>
         <div class="hero-cta">
-          <a class="btn btn-dark" href="#work">
-            See my work
-            <span class="btn-key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
-          </a>
-          <a class="link-arrow" data-email href="#">Say hello <span aria-hidden="true">→</span></a>
+          <a class="btn btn-dark" href="#work">See my work <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" data-cv href="assets/cv.pdf" download>Download CV</a>
         </div>
-        <p class="hero-meta mono" data-meta></p>
       </div>
-
-      <div class="hero-art" aria-hidden="true">
-        <!-- Cursor-tracking character (assets/hero/sprite.webp). Falls back to the 3D computer if the sprite is missing. -->
-        <canvas class="hero-char" id="hero-char"></canvas>
-        <p class="hero-hint mono" data-hero-hint></p>
-        <div class="scene" hidden><div class="rig" id="rig"></div></div>
-        <div class="shadow"></div>
-      </div>
-
-      <p class="hero-ticker mono" aria-hidden="true">DATASET 001 / ~1M ROWS / R² VALIDATED / ESP −13%<span class="cursor"></span></p>
     </section>
 
     <!-- HIGHLIGHTS -->
@@ -173,5 +184,8 @@
 
   <script src="data.js"></script>
   <script src="script.js"></script>
+  <script type="module">
+    import("./diorama.js").catch(function (e) { console.warn("3D failed to load", e); if (window.heroFallback) window.heroFallback(); });
+  </script>
 </body>
 </html>
